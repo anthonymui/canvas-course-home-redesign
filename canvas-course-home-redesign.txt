@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Canvas Course Home — Redesign Proposal</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f5f3; color: #1a1a1a; padding: 2rem 1rem; }
+  .container { max-width: 720px; margin: 0 auto; }
+  .header { margin-bottom: 2rem; }
+  .header h1 { font-size: 20px; font-weight: 500; margin-bottom: 4px; }
+  .header p { font-size: 14px; color: #666; }
+  .view-toggle { display: flex; gap: 8px; margin-bottom: 1.5rem; align-items: center; }
+  .view-toggle span { font-size: 13px; color: #666; margin-right: 4px; }
+  button.toggle { font-size: 13px; padding: 6px 16px; border-radius: 8px; border: 1px solid #ddd; background: #fff; cursor: pointer; font-weight: 400; color: #666; }
+  button.toggle.active { border-color: #888; color: #1a1a1a; font-weight: 500; background: #fff; }
+  .instructor-bar { background: #f0f0ee; border: 1px solid #e0e0dd; border-radius: 10px; padding: 12px 16px; margin-bottom: 1rem; }
+  .progress-label { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 8px; }
+  .progress-track { height: 6px; background: #ddd; border-radius: 99px; overflow: hidden; }
+  .progress-fill { width: 75%; height: 100%; background: #1D9E75; border-radius: 99px; }
+  .instructor-bar p { font-size: 12px; color: #888; margin-top: 8px; }
+  .card { background: #fff; border: 1px solid #e8e8e6; border-radius: 12px; overflow: hidden; margin-bottom: 12px; }
+  .card-header { padding: 14px 16px; border-bottom: 1px solid #f0f0ee; display: flex; align-items: center; justify-content: space-between; }
+  .card-header span { font-size: 14px; font-weight: 500; }
+  .badge { font-size: 11px; padding: 3px 8px; border-radius: 99px; }
+  .badge-green { background: #E1F5EE; color: #0F6E56; }
+  .badge-amber { background: #FAEEDA; color: #854F0B; }
+  .badge-red { background: #FAECE7; color: #993C1D; }
+  .badge-gray { background: #f0f0ee; color: #666; }
+  .card-body { padding: 14px 16px; }
+  .announcement { display: flex; gap: 10px; align-items: flex-start; }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: #1D9E75; margin-top: 6px; flex-shrink: 0; }
+  .announcement h3 { font-size: 14px; font-weight: 500; margin-bottom: 3px; }
+  .announcement p { font-size: 12px; color: #888; }
+  .card-footer { padding: 10px 16px; }
+  .card-footer button { font-size: 12px; color: #888; background: none; border: none; cursor: pointer; padding: 0; }
+  .syllabus-row { display: flex; align-items: center; gap: 12px; }
+  .file-icon { width: 36px; height: 36px; border-radius: 8px; background: #f5f5f3; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .syllabus-info { flex: 1; }
+  .syllabus-info h3 { font-size: 14px; font-weight: 500; margin-bottom: 2px; }
+  .syllabus-info p { font-size: 12px; color: #888; }
+  .open-btn { font-size: 12px; padding: 5px 12px; border-radius: 8px; border: 1px solid #ddd; background: transparent; cursor: pointer; }
+  .assignment-row { padding: 12px 0; border-bottom: 1px solid #f5f5f3; display: flex; align-items: center; justify-content: space-between; }
+  .assignment-row:last-child { border-bottom: none; }
+  .assignment-row h3 { font-size: 14px; margin-bottom: 2px; }
+  .assignment-row p { font-size: 12px; color: #888; }
+  .links-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .link-btn { font-size: 13px; padding: 7px 14px; border-radius: 8px; border: 1px solid #ddd; background: transparent; cursor: pointer; }
+  .empty-state { font-size: 13px; color: #888; }
+  .add-link-btn { margin-top: 10px; font-size: 13px; padding: 6px 14px; border-radius: 8px; border: 1px solid #ddd; background: transparent; cursor: pointer; display: block; }
+  .course-label { font-size: 13px; color: #666; background: #f0f0ee; padding: 6px 12px; border-radius: 8px; }
+  .top-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 1.5rem; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>Canvas Course Home — Redesign Proposal</h1>
+    <p>A standardized template balancing student consistency with instructor flexibility.</p>
+  </div>
+
+  <div class="top-bar">
+    <div class="view-toggle">
+      <span>viewing as</span>
+      <button class="toggle active" id="btn-student" onclick="setView('student')">Student</button>
+      <button class="toggle" id="btn-instructor" onclick="setView('instructor')">Instructor</button>
+    </div>
+    <div class="course-label">CSE 101 — Data Structures &amp; Algorithms</div>
+  </div>
+
+  <div id="instructor-bar" class="instructor-bar" style="display:none;">
+    <div class="progress-label">
+      <span style="font-weight:500;">Course home setup</span>
+      <span style="color:#666;">3 of 4 sections complete</span>
+    </div>
+    <div class="progress-track"><div class="progress-fill"></div></div>
+    <p>External links not yet added. Students won't see that section until it's filled in.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <span>Announcements</span>
+      <span class="badge badge-green">pinned</span>
+    </div>
+    <div class="card-body">
+      <div class="announcement">
+        <div class="dot"></div>
+        <div>
+          <h3>Welcome to CSE 101 — read before Week 1</h3>
+          <p>Prof. Chen &nbsp;·&nbsp; Sep 22</p>
+        </div>
+      </div>
+    </div>
+    <div class="card-footer"><button>2 older announcements ↓</button></div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><span>Syllabus</span></div>
+    <div class="card-body">
+      <div class="syllabus-row">
+        <div class="file-icon">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="3" y="2" width="10" height="12" rx="1.5" stroke="#666" stroke-width="1.2"/><line x1="5.5" y1="5.5" x2="10.5" y2="5.5" stroke="#666" stroke-width="1"/><line x1="5.5" y1="8" x2="10.5" y2="8" stroke="#666" stroke-width="1"/><line x1="5.5" y1="10.5" x2="8.5" y2="10.5" stroke="#666" stroke-width="1"/></svg>
+        </div>
+        <div class="syllabus-info">
+          <h3>CSE101_Syllabus_Fall2025.pdf</h3>
+          <p>Always pinned · Last updated Sep 20</p>
+        </div>
+        <button class="open-btn">Open</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><span>Upcoming assignments</span></div>
+    <div class="card-body" style="padding: 0 16px;">
+      <div class="assignment-row">
+        <div><h3>HW 3 — Binary Search Trees</h3><p>Due Oct 4, 11:59 PM</p></div>
+        <span class="badge badge-amber">3 days</span>
+      </div>
+      <div class="assignment-row">
+        <div><h3>Quiz 2 — Sorting Algorithms</h3><p>Due Oct 8, 11:59 PM</p></div>
+        <span class="badge badge-gray">7 days</span>
+      </div>
+      <div class="assignment-row">
+        <div><h3>Midterm Project Proposal</h3><p>Due Oct 15, 11:59 PM</p></div>
+        <span class="badge badge-gray">14 days</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <span>External links</span>
+      <span class="badge badge-red" id="incomplete-badge" style="display:none;">not set up</span>
+    </div>
+    <div class="card-body" id="links-content">
+      <div class="links-row">
+        <button class="link-btn">Zoom office hours ↗</button>
+        <button class="link-btn">Ed Discussion ↗</button>
+        <button class="link-btn">Course Gradescope ↗</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function setView(view) {
+  const btnS = document.getElementById('btn-student');
+  const btnI = document.getElementById('btn-instructor');
+  const bar = document.getElementById('instructor-bar');
+  const badge = document.getElementById('incomplete-badge');
+  const links = document.getElementById('links-content');
+  if (view === 'instructor') {
+    btnI.classList.add('active'); btnS.classList.remove('active');
+    bar.style.display = 'block';
+    badge.style.display = 'inline';
+    links.innerHTML = '<p class="empty-state">No links added yet. Add Zoom, office hours, or supplementary resources.</p><button class="add-link-btn">+ Add link</button>';
+  } else {
+    btnS.classList.add('active'); btnI.classList.remove('active');
+    bar.style.display = 'none';
+    badge.style.display = 'none';
+    links.innerHTML = '<div class="links-row"><button class="link-btn">Zoom office hours ↗</button><button class="link-btn">Ed Discussion ↗</button><button class="link-btn">Course Gradescope ↗</button></div>';
+  }
+}
+</script>
+</body>
+</html>
